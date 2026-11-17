@@ -6,3 +6,4 @@ venv/
 *.zip
 data/temp/
 data/generated/
+supabase_pass.txt
