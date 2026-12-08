@@ -360,7 +360,22 @@ textarea{min-height:90px;resize:vertical}
   padding:4px 7px;border:0;border-radius:6px;
   background:#102231d9;color:#fff;font-size:9px;
 }
-.photo-slot.has:hover .replace{display:block}
+.photo-slot.has .remove-photo{
+    display:grid;
+    position:absolute;
+    top:5px;
+    right:5px;
+    z-index:4;
+    width:24px;
+    height:24px;
+    place-items:center;
+    border:0;
+    border-radius:50%;
+    background:#e54848;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
 
 .music-section{margin-top:20px}
 .music-control{
@@ -749,6 +764,12 @@ function createPhotoSlots() {
                     id="photo-${i}"
                     alt="Memory ${i + 1}"
                 >
+                <button
+                    type="button"
+                    class="remove-photo"
+                    data-remove="${i}"
+                    aria-label="Remove photo"
+                >×</button>
 
                 <span class="upload">
                     <span class="plus">+</span>
@@ -803,6 +824,29 @@ function createPhotoSlots() {
                     `slot-${i}`
                 ).classList.add("has");
 
+                document.querySelectorAll(".remove-photo").forEach(btn => {
+                btn.addEventListener("click", event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+
+                    const i = Number(btn.dataset.remove);
+                    const input = document.querySelector(
+                        `.photo-slot input[data-index="${i}"]`
+                    );
+
+                    if (state.photos[i]?.startsWith("blob:")) {
+                        URL.revokeObjectURL(state.photos[i]);
+                    }
+
+                    state.photos[i] = null;
+                    input.value = "";
+
+                    document.getElementById(`photo-${i}`).removeAttribute("src");
+                    document.getElementById(`slot-${i}`).classList.remove("has");
+
+                    updatePhotoCount();
+                });
+            });
                 updatePhotoCount();
 
             });
